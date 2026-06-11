@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row gy-4">
+    <div class="col-12">
+        <div class="card shadow-sm p-4 bg-white border-0 rounded-4">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3">
+                <div>
+                    <h2 class="fw-bold mb-2">🌟 Welcome back, {{ current_user.name }}.</h2>
+                    <p class="lead mb-0">{{ suggestion }}</p>
+                </div>
+                <div class="d-flex gap-2 flex-wrap">
+                    <a class="btn btn-primary btn-lg" href="{{ url_for('log_anxiety') }}">📊 Take Assessment</a>
+                    <a class="btn btn-outline-secondary btn-lg" href="{{ url_for('relaxation') }}">🌿 Relax Now</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card shadow-sm p-4 bg-white border-0 rounded-4">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <h3 class="mb-0">📈 Wellness Trend</h3>
+                {% if last_assessment %}
+                    <span class="badge bg-info text-dark">Latest: {{ last_assessment.score_text }}</span>
+                {% endif %}
+            </div>
+            {% if img_data %}
+                <img class="img-fluid rounded-4" src="data:image/png;base64,{{ img_data }}" alt="Anxiety Graph">
+            {% else %}
+                <div class="py-5 text-center text-muted">No assessments recorded yet. Start with a quick anxiety check.</div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card shadow-sm p-4 bg-white border-0 rounded-4">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <h3 class="mb-0">📝 Recent Assessment History</h3>
+            </div>
+            {% if logs %}
+                <div class="list-group">
+                    {% for entry in logs %}
+                        <div class="list-group-item list-group-item-action mb-2 rounded-4 shadow-sm">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <span class="fw-semibold">{{ entry.score_text }}</span>
+                                <small class="text-muted">{{ entry.date.strftime('%b %d, %Y') }}</small>
+                            </div>
+                            <p class="mb-1">Score: <strong>{{ entry.anxiety_level }}</strong> / 20</p>
+                            {% if entry.notes %}
+                                <p class="small text-muted mb-0">💬 {{ entry.notes }}</p>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="text-muted">No previous assessments yet. Record your first mood check today.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+

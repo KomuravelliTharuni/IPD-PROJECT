@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row gy-4">
+    <div class="col-12">
+        <div class="card shadow-sm p-4 bg-white border-0 rounded-4">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3">
+                <div>
+                    <h2 class="fw-bold mb-2">🌿 Relaxation Space</h2>
+                    <p class="lead mb-0">{{ suggestion }}</p>
+                </div>
+                <div class="badge bg-success text-white py-2 px-3 rounded-pill">Mood: {{ anxiety_level_status }}</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card shadow-sm p-4 bg-white border-0 rounded-4">
+            <h3 class="mb-3">🎶 Gentle Birdsong</h3>
+            <p class="text-muted">Press play for a calm forest ambience with birdsong.</p>
+            <audio controls class="w-100 rounded-4 mb-3" preload="none" loop crossorigin="anonymous">
+                <source src="https://ia601906.us.archive.org/2/items/aporee_71245_83105/DailidesforestbirdsEM2720103261413.mp3" type="audio/mpeg">
+                Your browser does not support audio playback.
+            </audio>
+            <p class="small text-muted">If the audio does not start, click the direct birdsong link below.</p>
+            <p class="small text-muted"><a href="https://ia601906.us.archive.org/2/items/aporee_71245_83105/DailidesforestbirdsEM2720103261413.mp3" target="_blank" rel="noopener noreferrer">Direct calm birdsong audio</a></p>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card shadow-sm p-4 bg-white border-0 rounded-4">
+            <h3 class="mb-3">🕹️ Extra Relaxation Games</h3>
+            <p class="text-muted">Enjoy a quick focus game for calm and gentle thinking.</p>
+            <div class="d-flex gap-2 flex-wrap mb-3">
+                <button type="button" class="btn btn-outline-success" id="start-color-game">Color Match</button>
+                <button type="button" class="btn btn-outline-primary" id="start-count-game">Slow Count</button>
+            </div>
+            <div id="relax-game-box" class="alert alert-light rounded-4" style="min-height: 100px; display: flex; align-items: center; justify-content: center;">
+                <span class="text-muted">Choose a game to get started.</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card shadow-sm p-4 bg-white border-0 rounded-4">
+            <h3 class="mb-3">🧘 Breathing Exercise</h3>
+            <p class="text-muted">Use this gentle focus tool to calm your mind.</p>
+            <ul class="mb-3">
+                <li>Inhale slowly for 4 seconds.</li>
+                <li>Hold for 4 seconds.</li>
+                <li>Exhale for 6 seconds.</li>
+            </ul>
+            <div class="d-flex gap-2 flex-wrap">
+                <form method="POST" class="mb-0">
+                    <button type="submit" name="breath" class="btn btn-primary">Start breathing</button>
+                </form>
+                <form method="POST" class="mb-0">
+                    <button type="submit" name="done_breath" class="btn btn-outline-primary">Finished</button>
+                </form>
+            </div>
+            <p class="mt-3 text-success">{{ breathing_message }}</p>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card shadow-sm p-4 bg-white border-0 rounded-4">
+            <h3 class="mb-3">🧩 Mini Games</h3>
+            {% if anxiety_level_status == 'Low' %}
+                <p class="text-muted">A small tap game to keep your mood steady.</p>
+                <form method="POST" class="d-flex gap-2 flex-wrap">
+                    <button class="btn btn-success" name="tap">Tap!</button>
+                </form>
+                <p class="mt-3 text-success">{{ tap_message }}</p>
+            {% elif anxiety_level_status == 'Medium' %}
+                <p class="text-muted">Try remembering the number shown below.</p>
+                <div class="alert alert-secondary rounded-4">🔢 <strong>{{ current_number }}</strong></div>
+                <form method="POST" class="row g-2">
+                    <div class="col-8">
+                        <input type="number" name="memory_guess" class="form-control" min="1" max="9" required>
+                    </div>
+                    <div class="col-4">
+                        <button class="btn btn-primary w-100" type="submit">Submit</button>
+                    </div>
+                </form>
+                <p class="mt-3">{{ memory_message }}</p>
+            {% else %}
+                <p class="text-muted">Use deep breathing and calming thoughts to ease stress.</p>
+                <ul>
+                    <li>Close your eyes.</li>
+                    <li>Slowly breathe in and out.</li>
+                    <li>Focus on a peaceful scene.</li>
+                </ul>
+                <p class="mt-3 text-success">{{ breathing_message }}</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card shadow-sm p-4 bg-white border-0 rounded-4">
+            <h3 class="mb-3">📚 Relaxation Resources</h3>
+            <ul class="list-unstyled">
+                <li class="mb-2">🎧 <a href="https://archive.org/details/aporee_71245_83105" target="_blank" rel="noopener noreferrer">Birdsong ambience recording</a></li>
+                <li class="mb-2">🧘 <a href="https://www.nhs.uk/conditions/stress-anxiety-depression/ways-relieve-stress/" target="_blank" rel="noopener noreferrer">Relaxation techniques guide</a></li>
+                <li>💡 <a href="https://www.helpguide.org/articles/stress/stress-management.htm" target="_blank" rel="noopener noreferrer">Stress management tips</a></li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<script>
+    const colorGameBtn = document.getElementById('start-color-game');
+    const countGameBtn = document.getElementById('start-count-game');
+    const gameBox = document.getElementById('relax-game-box');
+
+    const colorChallenges = [
+        { prompt: 'Tap the color that says "Sky".', options: ['Sky', 'Leaf', 'Sun'], answer: 'Sky' },
+        { prompt: 'Choose the color word that means calm: "Blue", "Fire", "Rush".', options: ['Blue', 'Fire', 'Rush'], answer: 'Blue' },
+        { prompt: 'Pick the gentle choice: "Breeze", "Blaze", "Thunder".', options: ['Breeze', 'Blaze', 'Thunder'], answer: 'Breeze' },
+    ];
+
+    const countSteps = [
+        'Breathe in slowly for 4 seconds.',
+        'Hold gently for 4 seconds.',
+        'Exhale softly for 6 seconds.',
+        'Repeat one more time with slow awareness.'
+    ];
+
+    function showChallenge(content) {
+        gameBox.innerHTML = content;
+    }
+
+    colorGameBtn?.addEventListener('click', () => {
+        const challenge = colorChallenges[Math.floor(Math.random() * colorChallenges.length)];
+        const buttons = challenge.options.map(option =>
+            `<button type="button" class="btn btn-sm btn-outline-secondary m-1" onclick="checkColorAnswer('${option}', '${challenge.answer}')">${option}</button>`
+        ).join('');
+        showChallenge(`<div><strong>${challenge.prompt}</strong><div class="mt-3">${buttons}</div></div>`);
+    });
+
+    countGameBtn?.addEventListener('click', () => {
+        showChallenge(`<div><strong>Slow Count Challenge</strong><ul class="mt-3">${countSteps.map(step => `<li>${step}</li>`).join('')}</ul></div>`);
+    });
+
+    window.checkColorAnswer = function(selected, answer) {
+        const result = selected === answer ? '✅ Correct! Nice calm choice.' : '❌ That one is not the calm option. Try again.';
+        gameBox.innerHTML = `<div><strong>${result}</strong><p class="mt-2 text-muted">Keep your focus gentle and your breathing easy.</p></div>`;
+    };
+</script>
+{% endblock %}
+
+
+
+
+
+
+
+
